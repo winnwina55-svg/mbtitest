@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>MBTI Mini Test</title>
+
+<!-- META VIEWPORT: Biar HP membaca ukuran dengan benar -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- CSS -->
+<style>
+  body {
+    background: #fef6e4;
+    font-family: "Comic Sans MS", "Poppins", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  .card {
+    background: #ffffff;
+    width: 340px;
+    padding: 25px;
+    border-radius: 18px;
+    border: 3px dashed #f582ae;
+    box-shadow: 6px 6px 0 #fcd5ce;
+    text-align: center;
+  }
+
+  h2 {
+    color: #001858;
+    font-size: 18px;
+  }
+
+  p {
+    font-size: 13px;
+  }
+
+  button {
+    padding: 10px 18px;
+    border-radius: 14px;
+    border: none;
+    background: #f582ae;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #001858;
+    margin-top: 15px;
+  }
+
+  .rating {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 18px 0;
+  }
+
+  .box {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #e5e7eb;
+    border: 2px solid #8bd3dd;
+    cursor: pointer;
+  }
+
+  .box.active {
+    background: #f582ae;
+    border-color: #f582ae;
+  }
+
+  .result {
+    background: #fafafa;
+    padding: 10px;
+    border-radius: 12px;
+    border: 2px dotted #8bd3dd;
+    font-size: 14px;
+    margin-top: 10px;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  /* ===== MEDIA QUERY UNTUK HP ===== */
+  @media screen and (max-width: 400px) {
+    .card {
+      width: 90%;       /* jadi fleksibel di layar kecil */
+      padding: 20px;    /* agar muat semua konten */
+    }
+
+    h2 { font-size: 16px; }
+    p { font-size: 12px; }
+    button { font-size: 13px; padding: 8px 16px; }
+    .box { width: 30px; height: 30px; }
+    .result { font-size: 13px; }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <!-- MENU -->
+  <div id="menu">
+    <h2>🧠 MBTI Mini Test</h2>
+    <p>Tes kepribadian sederhana ✨</p>
+    <button onclick="mulaiTes()">Mulai Tes</button>
+  </div>
+
+  <!-- TES -->
+  <div id="tes" class="hidden">
+    <h2 id="pertanyaan"></h2>
+
+    <div class="rating">
+      <div class="box" onclick="pilih(1)"></div>
+      <div class="box" onclick="pilih(2)"></div>
+      <div class="box" onclick="pilih(3)"></div>
+      <div class="box" onclick="pilih(4)"></div>
+      <div class="box" onclick="pilih(5)"></div>
+    </div>
+
+    <div id="teks" class="result">Pilih jawabannya ya! ✨</div>
+
+    <button onclick="lanjut()">Lanjut</button>
+  </div>
+
+  <!-- HASIL -->
+  <div id="hasil" class="hidden">
+    <h2>🎉 Hasil MBTI Kamu nih!</h2>
+    <div id="hasilText" class="result"></div>
+    <button onclick="ulang()">Tes Lagi</button>
+  </div>
+
+</div>
+
+<script>
+  // ===== DATA TES =====
+  let pertanyaan = [
+    "seberapa suka kamu berinteraksi dengan banyak orang?",
+    "seberapa besar kamu lebih memilih menghabiskan waktu sendirian dibanding menghadiri acara sosial?",
+    "Seberapa besar kamu menyukai hal-hal yang praktis daripada yang menantang?",
+    "Seberapa suka kamu saat memikirkan cara baru meskipun belum tentu berhasil?",
+    "Seberapa besar kamu mengandalkan logika daripada feeling saat mengambil keputusan penting?",
+    "Seberapa besar kamu mempertimbangkan perasaan orang lain saat harus membuat keputusan?",
+    "Seberapa nyaman kamu dengan perubahan rencana yang terjadi secara mendadak?",
+    "Seberapa sering kamu menyelesaikan tugas lebih awal daripada mendekati deadline?",
+    "Seberapa takut kamu jika orang yang menyukaimu pada akhirnya akan merasa kecewa padamu?",
+    "Seberapa kecewa dan terluka kamu saat menyadari ketulusanmu tidak dibalas dengan kejujuran oleh teman?"
+  ];
+
+  let index = 0;   
+  let jawaban = [0, 0, 0, 0];
+  let nilai = 0;
+
+  function mulaiTes() {
+    document.getElementById("menu").classList.add("hidden");
+    document.getElementById("tes").classList.remove("hidden");
+    tampilkanPertanyaan();
+  }
+
+  function tampilkanPertanyaan() {
+    document.getElementById("pertanyaan").innerText = pertanyaan[index];
+    resetKotak();
+    nilai = jawaban[index];
+  }
+
+  function pilih(n) {
+    nilai = n;
+    let boxes = document.querySelectorAll(".box");
+    boxes.forEach((box, i) => {
+      box.classList.toggle("active", i < n);
+    });
+  }
+
+  function lanjut() {
+    if (nilai === 0) {
+      alert("Pilih jawaban dulu ya!! 😅");
+      return;
+    }
+
+    jawaban[index] = nilai;
+    index++;
+
+    if (index < pertanyaan.length) {
+      tampilkanPertanyaan();
+    } else {
+      tampilkanHasil();
+    }
+  }
+
+  function tampilkanHasil() {
+    document.getElementById("tes").classList.add("hidden");
+    document.getElementById("hasil").classList.remove("hidden");
+
+    let EI = jawaban[0] >= 4 ? "E" : "I";
+    let SN = jawaban[1] >= 4 ? "S" : "N";
+    let TF = jawaban[2] >= 4 ? "T" : "F";
+    let JP = jawaban[3] >= 4 ? "J" : "P";
+
+    let tipe = EI + SN + TF + JP;
+  //  EI = Extrovert & Introvert
+  //  SN = Sensing & iNtuition
+  //  TF = Thinking & Feeling
+  //  JP = Judging & Perceiving
+  
+    let deskripsi =
+      "Kamu cenderung memiliki kepribadian <b>" + tipe + "</b>.<br><br>" +
+      "Kamu adalah tipe orang yang " +
+      (EI === "E" ? "mudah bersosialisasi dan energik" : "lebih nyaman dengan dunia internal") +
+      ", " +
+      (SN === "S" ? "fokus pada hal nyata" : "punya imajinasi dan ide besar") +
+      ", serta " +
+      (TF === "T" ? "mengambil keputusan secara logis" : "mempertimbangkan perasaan") +
+      ". Kamu juga " +
+      (JP === "J" ? "menyukai keteraturan" : "fleksibel dan spontan") + ".";
+
+    document.getElementById("hasilText").innerHTML = deskripsi;
+  }
+
+  function ulang() {
+    index = 0;
+    jawaban = [0, 0, 0, 0];
+    document.getElementById("hasil").classList.add("hidden");
+    document.getElementById("menu").classList.remove("hidden");
+  }
+
+  function resetKotak() {
+    document.querySelectorAll(".box").forEach(b => b.classList.remove("active"));
+  }
+</script>
+
+</body>
+</html>
